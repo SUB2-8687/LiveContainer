@@ -7,6 +7,7 @@
 
 #import "LCUtils.h"
 #import "../../LiveContainer/LCSharedUtils.h"
+#import "../../LiveContainer/Localization.h"
 #import "LCAppInfo.h"
 #import "../MultitaskSupport/DecoratedAppSceneViewController.h"
 #import "../codesign/CodeSigner.h"
@@ -58,7 +59,7 @@
 
 + (void)launchMultitaskGuestApp:(NSString *)displayName completionHandler:(void (^)(NSNumber *pid, NSError *error))completionHandler {
     if(!self.liveProcessBundleIdentifier) {
-        NSError *error = [NSError errorWithDomain:displayName code:2 userInfo:@{NSLocalizedDescriptionKey: @"LiveProcess extension not found. Please reinstall LiveContainer and select Keep Extensions"}];
+        NSError *error = [NSError errorWithDomain:displayName code:2 userInfo:@{NSLocalizedDescriptionKey: @"lc.utils.liveProcessNotFound".loc}];
         if (completionHandler) completionHandler(nil, error);
         return;
     }
@@ -310,7 +311,7 @@
     
     NSString* teamId = dict[@"com.apple.developer.team-identifier"];
     if(![teamId isKindOfClass:NSString.class]) {
-        *error = [NSError errorWithDomain:@"archiveIPAWithBundleName" code:-1 userInfo:@{NSLocalizedDescriptionKey:@"com.apple.developer.team-identifier is not a string!"}];
+        *error = [NSError errorWithDomain:@"archiveIPAWithBundleName" code:-1 userInfo:@{NSLocalizedDescriptionKey:@"lc.utils.teamIdNotString".loc}];
         return nil;
     }
     infoDict[@"PrimaryLiveContainerTeamId"] = teamId;
@@ -358,7 +359,7 @@
 
     BOOL adhocSignSuccess = [SecuritySigner adhocSignMachOAtPath:execFromPath bundleId:infoDict[@"CFBundleIdentifier"] entitlementData:newEntitlementData];
     if (!adhocSignSuccess) {
-        *error = [NSError errorWithDomain:@"archiveIPAWithBundleName" code:-1 userInfo:@{NSLocalizedDescriptionKey:@"Failed to adhoc sign main executable!"}];
+        *error = [NSError errorWithDomain:@"archiveIPAWithBundleName" code:-1 userInfo:@{NSLocalizedDescriptionKey:@"lc.utils.adhocSignFailed".loc}];
         return nil;
     }
     
