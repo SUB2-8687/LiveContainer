@@ -312,7 +312,7 @@ public class LCAppModel: NSObject, ObservableObject {
                     if let url = launchURLComp.url {
                         await UIApplication.shared.open(url)
                     } else {
-                        throw "Unable to build URL from launchURLComp???"
+                        throw "lc.appModel.buildURLFailed".loc
                     }
                     return
                 }
@@ -359,7 +359,7 @@ public class LCAppModel: NSObject, ObservableObject {
                             return
                         }
                         guard let pidNumber = pidNumber else {
-                            continuation.resume(throwing: "Failed to obtain PID from LiveProcess")
+                            continuation.resume(throwing: "lc.appModel.pidFailed".loc)
                             return
                         }
                         Task {

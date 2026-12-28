@@ -2,6 +2,7 @@
 #import "FoundationPrivate.h"
 #import "UIKitPrivate.h"
 #import "utils.h"
+#import "Localization.h"
 @import MachO;
 
 extern NSUserDefaults *lcUserDefaults;
@@ -38,8 +39,13 @@ NSString* FBSOpenApplicationOptionKeyPayloadURL = @"__PayloadURL";
             };
             CFDictionaryRef result = nil;
             OSStatus status = SecItemCopyMatching((__bridge CFDictionaryRef)query, (CFTypeRef *)&result);
-            if (status == errSecItemNotFound)
-                status = SecItemAdd((__bridge CFDictionaryRef)query, (CFTypeRef *)&result);
+            if (status == errSecItemNotFound) {
+                // 기본값(WhenUnlocked)이면 잠금 화면 자동화에서 실패할 수 있어 생성할 때만 접근성을 지정한다
+                // (검색·삭제 쿼리에 넣으면 다른 접근성으로 남은 항목을 찾지 못한다)
+                NSMutableDictionary *addQuery = [query mutableCopy];
+                addQuery[(__bridge NSString *)kSecAttrAccessible] = (__bridge NSString *)kSecAttrAccessibleAfterFirstUnlock;
+                status = SecItemAdd((__bridge CFDictionaryRef)addQuery, (CFTypeRef *)&result);
+            }
             if (status == errSecSuccess) {
                 status = SecItemDelete((__bridge CFDictionaryRef)query); // remove temp item
                 NSDictionary *dict = (__bridge_transfer NSDictionary *)result;
@@ -57,10 +63,11 @@ NSString* FBSOpenApplicationOptionKeyPayloadURL = @"__PayloadURL";
     static dispatch_once_t once;
     static NSString *appGroupID = @"Unknown";
     dispatch_once(&once, ^{
-        NSArray* possibleAppGroups = @[
-            [@"group.com.SideStore.SideStore" stringByAppendingPathExtension:[self teamIdentifier]],
-            [@"group.com.rileytestut.AltStore" stringByAppendingPathExtension:[self teamIdentifier]]
-        ];
+        NSString* teamId = [self teamIdentifier];
+        NSArray* possibleAppGroups = teamId ? @[
+            [@"group.com.SideStore.SideStore." stringByAppendingString:teamId],
+            [@"group.com.rileytestut.AltStore." stringByAppendingString:teamId]
+        ] : @[];
         
         // we prefer app groups with "Apps" in it, which indicate this app group is actually used by the store.
         for (NSString *group in possibleAppGroups) {
@@ -162,6 +169,7 @@ NSString* FBSOpenApplicationOptionKeyPayloadURL = @"__PayloadURL";
         [workspace openApplicationWithBundleIdentifier:NSUserDefaults.lcMainBundle.bundleIdentifier
                                          configuration:configuration
                                      completionHandler:^(BOOL success, NSError* error) {
+            NSLog(@"success=%d error=%@", success, error);
             completionHandler(success);
         }];
     }
@@ -312,7 +320,7 @@ NSString* FBSOpenApplicationOptionKeyPayloadURL = @"__PayloadURL";
     
     // something went wrong with app group
     if(!appGroupFolder && sharedDataFoldersToMove.count > 0) {
-        [lcUserDefaults setObject:@"LiveContainer was unable to move the data of shared app back because LiveContainer cannot access app group. Please check JITLess diagnose page in LiveContainer settings for more information." forKey:@"error"];
+        [lcUserDefaults setObject:@"lc.shared.moveBackFailed".loc forKey:@"error"];
         return;
     }
     

@@ -383,10 +383,12 @@ struct LCTweakFolderView : View {
                 let isTweak = toPath.lastPathComponent.hasSuffix(".dylib")
                 self.tweakItems.append(LCTweakItem(fileUrl: toPath, isFolder: false, isFramework: isFramework, isTweak: isTweak, isEnabled: true))
                 
+                defer {
+                    isTweakSigning = false
+                }
                 try await LCUtils.signTweaks(tweakFolderUrl: toPath, force: true) { p in
                     isTweakSigning = true
                 }
-                isTweakSigning = false
             }
         } catch {
             errorInfo = error.localizedDescription
