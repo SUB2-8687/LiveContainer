@@ -365,7 +365,7 @@ extension LCAppListViewController {
                     installUrl = resolvedURL
                     didStartAccessing = resolvedURL.startAccessingSecurityScopedResource()
                 } catch {
-                    showError("Failed to resolve shared IPA bookmark: \(error.localizedDescription)")
+                    showError("lc.appList.sharedIPABookmarkFailed %@".localizeWithFormat(error.localizedDescription))
                     return
                 }
             }
@@ -496,7 +496,7 @@ extension LCAppListViewController {
                                 Task { await openWebView(urlString: url.absoluteString) }
                             }
                         } else {
-                            showError("StosDebug is not found. Please install it first and switch it to shared app.")
+                            showError("lc.jitDebug.appNotFound %@".localizeWithFormat("StosDebug"))
                             return
                         }
                     } else {
@@ -516,7 +516,7 @@ extension LCAppListViewController {
                         }) {
                             Task { await openWebView(urlString: url.absoluteString) }
                         } else {
-                            showError("StikDebug is not found. Please install it first and switch it to shared app.")
+                            showError("lc.jitDebug.appNotFound %@".localizeWithFormat("StikDebug"))
                             return
                         }
                     } else {
